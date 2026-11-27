@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ciencia de Datos — Especialización en IA</title>
+  <meta name="description" content="Repositorio organizado de Ciencia de Datos: notebooks de carga y limpieza, datasets sociodemográficos y Taller II de optimización del consumo energético.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-soft: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --emerald-bg: #ecfdf5;
+      --emerald-ink: #047857;
+      --amber-bg: #fffbeb;
+      --amber-ink: #b45309;
+      --rose-bg: #fff1f2;
+      --rose-ink: #be123c;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 250, 252, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--ink-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .hero {
+      padding: 56px 0 40px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at top right, #eff6ff 0%, transparent 52%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      max-width: 780px;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      max-width: 700px;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    section {
+      padding: 48px 0;
+    }
+
+    .section-header {
+      margin-bottom: 24px;
+    }
+
+    .section-header h2 {
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .section-header p {
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .tag-blue {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .tag-emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald-ink);
+    }
+
+    .tag-amber {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--ink-muted);
+      font-size: 0.93rem;
+      margin-bottom: 14px;
+    }
+
+    .file-path {
+      display: inline-block;
+      font-size: 0.8rem;
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .bullet-list li::before {
+      content: "•";
+      color: var(--accent);
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      border-radius: 8px;
+    }
+
+    .tree-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .tree-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tree-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tree-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .tree-item-desc {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+
+    .phase-card h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phase-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .dataset-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input, .select {
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .pill-err {
+      background: var(--rose-bg);
+      color: var(--rose-ink);
+    }
+
+    .pill-warn {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 440px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-weight: 600;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      color: var(--ink-muted);
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .cell-err {
+      background: var(--rose-bg);
+      color: var(--rose-ink);
+      font-weight: 600;
+    }
+
+    .cell-warn {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      font-weight: 600;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      color: var(--ink-soft);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding: 38px 0 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>ciencia_de_datos</span>
+      </div>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#recursos">Recursos</a>
+        <a href="#estructura">Estructura</a>
+        <a href="#dataset">Dataset</a>
+        <a href="#taller">Taller II</a>
+        <a href="https://github.com/guerreronelsonf-dev/ciencia_de_datos" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">Especialización en IA · Repositorio Académico</span>
+        <h1>Ciencia de Datos: Carga, Limpieza y Preparación de Datos</h1>
+        <p>
+          Portal principal de este repositorio. Reúne de forma ordenada el notebook práctico de la Clase 1,
+          el conjunto de datos sociodemográficos con casos reales de depuración y la guía del Taller II
+          de optimización del consumo energético (UPTC).
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#recursos">Explorar material</a>
+          <a class="btn btn-secondary" href="https://colab.research.google.com/github/guerreronelsonf-dev/ciencia_de_datos/blob/main/notebooks/clase_01_carga_y_limpieza.ipynb" target="_blank" rel="noopener">Abrir Clase 1 en Colab</a>
+          <a class="btn btn-secondary" href="https://github.com/guerreronelsonf-dev/ciencia_de_datos" target="_blank" rel="noopener">Ver en GitHub</a>
+        </div>
+        <div class="stats-strip">
+          <div class="stat-box">
+            <div class="stat-value">1 Notebook</div>
+            <div class="stat-label">84 celdas · Pandas &amp; Seaborn</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">30 Registros</div>
+            <div class="stat-label">12 variables sociodemográficas</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">4 Fases</div>
+            <div class="stat-label">Taller II · Consumo Energético</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">3 Carpetas</div>
+            <div class="stat-label">notebooks · data · docs</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recursos">
+      <div class="container">
+        <div class="section-header">
+          <h2>Material Organizado</h2>
+          <p>Acceso directo a cada archivo del repositorio, su propósito y opciones de visualización.</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card">
+            <div>
+              <span class="tag tag-blue">Clase 1 · Notebook Python</span>
+              <h3>Carga y Limpieza de Datos</h3>
+              <code class="file-path">notebooks/clase_01_carga_y_limpieza.ipynb</code>
+              <p>
+                Flujo completo de diagnóstico y depuración en Python con Pandas, Matplotlib y Seaborn:
+                detección de nulos, duplicados, errores lógicos, valores atípicos y estandarización.
+              </p>
+              <ul class="bullet-list">
+                <li>Exploración: <code>head()</code>, <code>tail()</code>, <code>info()</code> y <code>describe()</code>.</li>
+                <li>Normalización de texto: Género, Nivel Educativo, Estado Civil y Ciudad.</li>
+                <li>Filtrado de anomalías, método IQR, Z-score y escalado Min-Max.</li>
+              </ul>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-sm" href="https://colab.research.google.com/github/guerreronelsonf-dev/ciencia_de_datos/blob/main/notebooks/clase_01_carga_y_limpieza.ipynb" target="_blank" rel="noopener">Google Colab</a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/guerreronelsonf-dev/ciencia_de_datos/blob/main/notebooks/clase_01_carga_y_limpieza.ipynb" target="_blank" rel="noopener">Ver en GitHub</a>
+              <a class="btn btn-secondary btn-sm" href="./notebooks/clase_01_carga_y_limpieza.ipynb" download>Descargar</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div>
+              <span class="tag tag-emerald">Dataset · CSV</span>
+              <h3>Dataset Sociodemográfico</h3>
+              <code class="file-path">data/dataset_clase_1.csv</code>
+              <p>
+                Conjunto de 30 registros y 12 columnas diseñado para identificar problemas reales de
+                calidad de datos antes del modelado.
+              </p>
+              <ul class="bullet-list">
+                <li>Campos: ID, Nombre, Apellido, Edad, Ingreso, Género, Ciudad, Profesión, Nivel Educativo, Estado Civil, Hijos, Email.</li>
+                <li>Incluye nulos, duplicados, formatos mixtos, ingresos negativos, edad irreal (200) y outlier (50.000).</li>
+              </ul>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-sm" href="#dataset">Inspeccionar tabla</a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/guerreronelsonf-dev/ciencia_de_datos/blob/main/data/dataset_clase_1.csv" target="_blank" rel="noopener">Ver en GitHub</a>
+              <a class="btn btn-secondary btn-sm" href="./data/dataset_clase_1.csv" download>Descargar CSV</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div>
+              <span class="tag tag-amber">Taller II · Documento PDF</span>
+              <h3>Optimización del Consumo Energético</h3>
+              <code class="file-path">docs/taller_02_consumo_energetico.pdf</code>
+              <p>
+                Guía metodológica aplicada al contexto de la UPTC (Tunja, Duitama, Sogamoso y Chiquinquirá)
+                para preparar registros energéticos hacia modelos de Machine Learning.
+              </p>
+              <ul class="bullet-list">
+                <li>5 sectores: Comedores, Salones, Laboratorios, Auditorios y Oficinas.</li>
+                <li>Limpieza enfocada en sede DUITAMA, análisis EDA, imputación y correlaciones.</li>
+              </ul>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-sm" href="./docs/taller_02_consumo_energetico.pdf" target="_blank" rel="noopener">Abrir PDF</a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/guerreronelsonf-dev/ciencia_de_datos/blob/main/docs/taller_02_consumo_energetico.pdf" target="_blank" rel="noopener">Ver en GitHub</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="estructura" style="padding-top: 8px;">
+      <div class="container">
+        <div class="section-header">
+          <h2>Estructura del Repositorio</h2>
+          <p>Organización limpia de carpetas para separar código, datos, documentación y página web.</p>
+        </div>
+        <div class="tree-box">
+          <ul class="tree-list">
+            <li class="tree-item">
+              <div class="tree-item-left">
+                <span class="mono"><strong>index.html</strong></span>
+              </div>
+              <span class="tree-item-desc">Página principal publicada en GitHub Pages</span>
+            </li>
+            <li class="tree-item">
+              <div class="tree-item-left">
+                <a class="mono" href="https://github.com/guerreronelsonf-dev/ciencia_de_datos/blob/main/README.md" target="_blank" rel="noopener">README.md</a>
+              </div>
+              <span class="tree-item-desc">Documentación general e índice del repositorio</span>
+            </li>
+            <li class="tree-item">
+              <div class="tree-item-left">
+                <a class="mono" href="https://github.com/guerreronelsonf-dev/ciencia_de_datos/blob/main/notebooks/clase_01_carga_y_limpieza.ipynb" target="_blank" rel="noopener">notebooks/clase_01_carga_y_limpieza.ipynb</a>
+              </div>
+              <span class="tree-item-desc">Notebook de Clase 1 sobre carga, limpieza y normalización</span>
+            </li>
+            <li class="tree-item">
+              <div class="tree-item-left">
+                <a class="mono" href="https://github.com/guerreronelsonf-dev/ciencia_de_datos/blob/main/data/dataset_clase_1.csv" target="_blank" rel="noopener">data/dataset_clase_1.csv</a>
+              </div>
+              <span class="tree-item-desc">Dataset sociodemográfico crudo para práctica de limpieza</span>
+            </li>
+            <li class="tree-item">
+              <div class="tree-item-left">
+                <a class="mono" href="./docs/taller_02_consumo_energetico.pdf" target="_blank" rel="noopener">docs/taller_02_consumo_energetico.pdf</a>
+              </div>
+              <span class="tree-item-desc">Enunciado y metodología del Taller II (Especialización en IA)</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="dataset">
+      <div class="container">
+        <div class="section-header">
+          <h2>Vista Previa del Dataset (Clase 1)</h2>
+          <p>
+            Exploración interactiva de <code class="mono">data/dataset_clase_1.csv</code> con resaltado automático
+            de valores faltantes o anómalos detectados en la práctica.
+          </p>
+        </div>
+
+        <div class="dataset-panel">
+          <div class="controls">
+            <div class="control-group">
+              <input id="searchInput" class="input" type="search" placeholder="Buscar nombre, ciudad, profesión..." aria-label="Buscar registros">
+              <select id="cityFilter" class="select" aria-label="Filtrar por ciudad">
+                <option value="">Todas las ciudades</option>
+              </select>
+              <select id="issueFilter" class="select" aria-label="Filtrar por calidad">
+                <option value="all">Todos los registros</option>
+                <option value="issues">Solo registros con anomalías</option>
+              </select>
+            </div>
+            <div class="legend">
+              <span class="pill pill-err">Valor nulo o inválido (&le;0 / edad &gt;100)</span>
+              <span class="pill pill-warn">Outlier / formato mixto</span>
+              <span id="rowCount" class="mono">Cargando...</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="csvTable">
+              <thead></thead>
+              <tbody>
+                <tr><td style="padding: 16px;">Cargando datos de <code>data/dataset_clase_1.csv</code>...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="taller" style="padding-top: 8px;">
+      <div class="container">
+        <div class="section-header">
+          <h2>Metodología del Taller II — Optimización Energética (UPTC)</h2>
+          <p>Resumen estructurado de las cuatro fases propuestas en el documento guía.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="phase-card">
+            <h3><span class="phase-num">1</span> Fase I · Carga y Exploración Inicial</h3>
+            <ul class="bullet-list">
+              <li>Cargar los datos desde Google Drive a Google Colab.</li>
+              <li>Identificar dimensiones, variables y tipos de datos.</li>
+              <li>Explorar valores únicos por sede y estadísticas descriptivas.</li>
+              <li>Detectar posibles inconsistencias iniciales.</li>
+            </ul>
+          </div>
+
+          <div class="phase-card">
+            <h3><span class="phase-num">2</span> Fase II · Limpieza y Preparación</h3>
+            <ul class="bullet-list">
+              <li>Identificar valores nulos y filtrar registros de la sede <strong>DUITAMA</strong>.</li>
+              <li>Comparar la cantidad de registros antes y después del filtrado.</li>
+              <li>Detectar valores negativos en energía (comedor, salones, laboratorios, auditorios, oficinas), agua (L) y CO₂ (kg).</li>
+              <li>Eliminar registros inválidos y duplicados.</li>
+            </ul>
+          </div>
+
+          <div class="phase-card">
+            <h3><span class="phase-num">3</span> Fase III · Análisis Exploratorio (EDA)</h3>
+            <ul class="bullet-list">
+              <li>Estadísticas descriptivas e histogramas de las 5 variables energéticas.</li>
+              <li>Imputar valores nulos con <strong>mediana</strong> (numéricas) y <strong>moda</strong> (categóricas).</li>
+              <li>Construir e interpretar la matriz de correlación.</li>
+            </ul>
+          </div>
+
+          <div class="phase-card">
+            <h3><span class="phase-num">4</span> Fase IV · Preparación para Modelado</h3>
+            <ul class="bullet-list">
+              <li>Seleccionar las variables objetivo.</li>
+              <li>Definir las variables predictoras (<em>features</em>) relevantes.</li>
+              <li>Excluir variables no relevantes y construir el conjunto final de entrenamiento.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Repositorio <strong>guerreronelsonf-dev/ciencia_de_datos</strong> · Publicado con GitHub Pages</span>
+      <a href="https://github.com/guerreronelsonf-dev/ciencia_de_datos" target="_blank" rel="noopener">github.com/guerreronelsonf-dev/ciencia_de_datos</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const tableHead = document.querySelector('#csvTable thead');
+      const tableBody = document.querySelector('#csvTable tbody');
+      const searchInput = document.getElementById('searchInput');
+      const cityFilter = document.getElementById('cityFilter');
+      const issueFilter = document.getElementById('issueFilter');
+      const rowCountEl = document.getElementById('rowCount');
+
+      let headers = [];
+      let rows = [];
+
+      function parseCSV(text) {
+        return text
+          .trim()
+          .split(/\r?\n/)
+          .map(line => line.split(','));
+      }
+
+      function classifyCell(colName, value) {
+        const v = (value || '').trim();
+        if (v === '') return { cls: 'cell-err', issue: true };
+        if (colName === 'Edad') {
+          const n = Number(v);
+          if (Number.isNaN(n) || n <= 0 || n > 100) return { cls: 'cell-err', issue: true };
+        }
+        if (colName === 'Ingreso') {
+          const n = Number(v);
+          if (Number.isNaN(n) || n <= 0) return { cls: 'cell-err', issue: true };
+          if (n >= 20000) return { cls: 'cell-warn', issue: true };
+        }
+        if (colName === 'Ciudad' && (v === 'bogotá' || v === 'bogota')) {
+          return { cls: 'cell-warn', issue: true };
+        }
+        return { cls: '', issue: false };
+      }
+
+      function renderTable() {
+        const query = searchInput.value.trim().toLowerCase();
+        const city = cityFilter.value;
+        const onlyIssues = issueFilter.value === 'issues';
+
+        const ciudadIdx = headers.indexOf('Ciudad');
+        const filtered = rows.filter(row => {
+          const hasIssue = row.some((val, idx) => classifyCell(headers[idx], val).issue);
+          if (onlyIssues && !hasIssue) return false;
+          if (city && (row[ciudadIdx] || '').trim() !== city) return false;
+          if (query && !row.join(' ').toLowerCase().includes(query)) return false;
+          return true;
+        });
+
+        rowCountEl.textContent = `${filtered.length} de ${rows.length} registros`;
+
+        if (filtered.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="12" style="padding:16px;">No hay registros que coincidan con el filtro.</td></tr>';
+          return;
+        }
+
+        tableBody.innerHTML = filtered
+          .map(row => {
+            const cells = row.map((val, idx) => {
+              const { cls } = classifyCell(headers[idx], val);
+              const display = val.trim() === '' ? 'NaN' : val;
+              return `<td class="${cls}">${escapeHtml(display)}</td>`;
+            }).join('');
+            return `<tr>${cells}</tr>`;
+          })
+          .join('');
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      fetch('./data/dataset_clase_1.csv')
+        .then(res => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(text => {
+          const parsed = parseCSV(text);
+          headers = parsed[0] || [];
+          rows = parsed.slice(1);
+
+          tableHead.innerHTML = '<tr>' + headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
+
+          const ciudadIdx = headers.indexOf('Ciudad');
+          if (ciudadIdx >= 0) {
+            const cities = Array.from(new Set(rows.map(r => (r[ciudadIdx] || '').trim()).filter(Boolean))).sort();
+            cities.forEach(c => {
+              const opt = document.createElement('option');
+              opt.value = c;
+              opt.textContent = c;
+              cityFilter.appendChild(opt);
+            });
+          }
+
+          renderTable();
+        })
+        .catch(() => {
+          rowCountEl.textContent = 'Vista previa disponible vía HTTPS (GitHub Pages)';
+          tableBody.innerHTML = '<tr><td style="padding:16px;">Abre esta página desde GitHub Pages o un servidor local para cargar <code>data/dataset_clase_1.csv</code> dinámicamente.</td></tr>';
+        });
+
+      searchInput.addEventListener('input', renderTable);
+      cityFilter.addEventListener('change', renderTable);
+      issueFilter.addEventListener('change', renderTable);
+    })();
+  </script>
+</body>
+</html>
