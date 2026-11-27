@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Informe Actividad 3 — Analítica Académica con SQL y Text-to-SQL</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --soft: #64748b;
+      --border: #cbd5e1;
+      --bg-code: #f8fafc;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok-bg: #ecfdf5;
+      --ok-ink: #047857;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      color: var(--ink);
+      line-height: 1.5;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 32px;
+      background: #ffffff;
+      font-size: 13.5px;
+    }
+    @media print {
+      body { padding: 12px 16px; font-size: 11.5px; }
+      .page-break { page-break-before: always; }
+      .q-block { break-inside: avoid; }
+    }
+    .cover {
+      border: 1px solid var(--border);
+      border-top: 6px solid var(--accent);
+      border-radius: 10px;
+      padding: 28px;
+      margin-bottom: 24px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 24px; margin: 0 0 8px; line-height: 1.2; }
+    h2 {
+      font-size: 17px;
+      margin: 26px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent);
+      color: var(--accent);
+    }
+    h3 { font-size: 14px; margin: 0 0 8px; color: var(--ink); }
+    p { margin: 6px 0 10px; color: var(--muted); }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .meta-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+    .meta-item strong { display: block; font-size: 11px; color: var(--soft); text-transform: uppercase; }
+    .q-block {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      background: #ffffff;
+    }
+    .q-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.42;
+      margin: 8px 0 10px;
+      color: #0f172a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 10px;
+      font-size: 11.5px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .interp {
+      background: var(--ok-bg);
+      border-left: 3px solid var(--ok-ink);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: #064e3b;
+      margin-top: 8px;
+    }
+    .warn {
+      background: #fffbeb;
+      border-left: 3px solid #b45309;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: #78350f;
+      margin-top: 8px;
+    }
+    .note-box {
+      font-size: 11.5px;
+      color: var(--soft);
+      font-style: italic;
+      margin: 4px 0 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <span class="badge">Especialización en Inteligencia Artificial · Actividad 3</span>
+    <h1>Analítica Académica con SQL, Extracción de Datos y Auditoría Text-to-SQL</h1>
+    <p>
+      Informe técnico de ejecución SQL sobre la base de datos relacional normalizada <code>university.db</code>
+      (SQLite, 11 tablas y 480 registros), orientado al análisis de ocupación de cursos, carga docente,
+      matrículas, infraestructura y validación crítica de consultas generadas por agentes de IA.
+    </p>
+    <div class="meta-grid">
+      <div class="meta-item"><strong>Base de datos</strong>university.db (SQLite 3)</div>
+      <div class="meta-item"><strong>Alcance</strong>Bloques A, B, C, D, E + Retos I y II</div>
+      <div class="meta-item"><strong>Entorno</strong>Google Antigravity + DBCode / SQLite</div>
+      <div class="meta-item"><strong>Fecha</strong>27 de noviembre de 2026</div>
+    </div>
+  </div>
+
+  <h2>1. Diagnóstico Inicial del Modelo Relacional (university.db)</h2>
+  <p>
+    La base de datos contiene <strong>11 tablas</strong> y exactamente <strong>480 registros</strong> distribuidos así:
+    <code>CALENDARIO_CURSOS</code> (72), <code>CARRERAS</code> (4), <code>CARRERAS_ESTUDIANTES</code> (10),
+    <code>CURSOS</code> (71), <code>CURSOS_CARRERAS</code> (101), <code>CURSOS_ESTUDIANTES</code> (151),
+    <code>EDIFICIOS</code> (5), <code>FACULTADES</code> (2), <code>ROLES</code> (2: 1 = Estudiante, 2 = Profesor),
+    <code>SALONES</code> (42) y <code>USUARIOS</code> (20: 10 profesores y 10 estudiantes).
+  </p>
+
+  <h2>2. Bloque A — Exploración, Ordenamiento y Filtros Básicos</h2>
+
+  <div class="q-block">
+    <div class="q-title">A1. Mostrar todos los registros de la tabla USUARIOS</div>
+    <pre>SELECT *
+FROM USUARIOS;</pre>
+    <table>
+      <thead><tr><th>ID_USUARIO</th><th>NOMBRE</th><th>APELLIDO</th><th>SEMESTRE</th><th>ID_ROL</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Ben</td><td>Stone</td><td>0</td><td>2</td></tr>
+        <tr><td>2</td><td>Grace</td><td>Stone</td><td>0</td><td>2</td></tr>
+        <tr><td>3</td><td>Mikaela</td><td>Stone</td><td>0</td><td>2</td></tr>
+        <tr><td>4</td><td>Jared</td><td>Vásquez</td><td>0</td><td>2</td></tr>
+        <tr><td>5</td><td>Zeke</td><td>Landon</td><td>0</td><td>2</td></tr>
+        <tr><td>6</td><td>Saanvi</td><td>Bahl</td><td>0</td><td>2</td></tr>
+        <tr><td>7</td><td>Ulrich</td><td>Nielsen</td><td>0</td><td>2</td></tr>
+        <tr><td>8</td><td>Charlotte</td><td>Doppler</td><td>0</td><td>2</td></tr>
+        <tr><td>9</td><td>Claudia</td><td>Tiedemann</td><td>0</td><td>2</td></tr>
+        <tr><td>10</td><td>Robert</td><td>Vance</td><td>0</td><td>2</td></tr>
+        <tr><td>11</td><td>Olive</td><td>Stone</td><td>5</td><td>1</td></tr>
+        <tr><td>12</td><td>Cal</td><td>Stone</td><td>1</td><td>1</td></tr>
+        <tr><td>13</td><td>Angelina</td><td>Meyer</td><td>5</td><td>1</td></tr>
+        <tr><td>14</td><td>Jonas</td><td>Kahnwald</td><td>5</td><td>1</td></tr>
+        <tr><td>15</td><td>Martha</td><td>Nielsen</td><td>5</td><td>1</td></tr>
+        <tr><td>16</td><td>Bartosz</td><td>Tiedemann</td><td>5</td><td>1</td></tr>
+        <tr><td>17</td><td>Franziska</td><td>Doppler</td><td>5</td><td>1</td></tr>
+        <tr><td>18</td><td>Elisabeth</td><td>Doppler</td><td>1</td><td>1</td></tr>
+        <tr><td>19</td><td>Magnus</td><td>Nielsen</td><td>6</td><td>1</td></tr>
+        <tr><td>20</td><td>Mads</td><td>Nielsen</td><td>2</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación analítica:</strong> La tabla centraliza 20 usuarios: los IDs 1–10 tienen <code>ID_ROL = 2</code> (Profesores, con <code>SEMESTRE = 0</code> como marcador no aplicable) y los IDs 11–20 tienen <code>ID_ROL = 1</code> (Estudiantes entre 1.º y 6.º semestre). Esta separación mediante llave foránea evita duplicar tablas de personas.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">A2. Mostrar únicamente el NOMBRE y APELLIDO de todos los usuarios</div>
+    <pre>SELECT NOMBRE, APELLIDO
+FROM USUARIOS;</pre>
+    <p class="note-box">Resultado: 20 filas con las 2 columnas proyectadas (Ben Stone, Grace Stone, ..., Mads Nielsen).</p>
+    <div class="interp"><strong>Interpretación analítica:</strong> La proyección selectiva de columnas reduce el ancho de banda y expone únicamente los atributos nominales necesarios para listados o directorios institucionales, protegiendo atributos operativos internos.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">A3. Mostrar todas las carreras ordenadas alfabéticamente de forma ascendente</div>
+    <pre>SELECT *
+FROM CARRERAS
+ORDER BY NOMBRE ASC;</pre>
+    <table>
+      <thead><tr><th>ID_CARRERA</th><th>NOMBRE</th><th>ID_FACULTAD</th></tr></thead>
+      <tbody>
+        <tr><td>4</td><td>Filosofía</td><td>2</td></tr>
+        <tr><td>2</td><td>Ingeniería Mecánica</td><td>1</td></tr>
+        <tr><td>1</td><td>Ingeniería de Sistemas</td><td>1</td></tr>
+        <tr><td>3</td><td>Matemáticas Aplicadas</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación analítica:</strong> La institución oferta 4 programas de pregrado: 3 concentrados en la Facultad 1 (Ingeniería y Ciencias) y 1 en la Facultad 2 (Humanidades y Ciencias Sociales), evidenciando un fuerte énfasis STEM.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">A4. Mostrar los cursos ordenados alfabéticamente de forma descendente</div>
+    <pre>SELECT *
+FROM CURSOS
+ORDER BY NOMBRE DESC;</pre>
+    <table>
+      <thead><tr><th>ID_CURSO</th><th>NOMBRE</th><th>ID_FACULTAD</th></tr></thead>
+      <tbody>
+        <tr><td>67</td><td>Ética</td><td>2</td></tr>
+        <tr><td>9</td><td>Árboles y Grafos</td><td>1</td></tr>
+        <tr><td>49</td><td>Álgebra Moderna</td><td>1</td></tr>
+        <tr><td>45</td><td>Álgebra Lineal</td><td>1</td></tr>
+        <tr><td>4</td><td>Técnicas y Prácticas de Programación</td><td>1</td></tr>
+        <tr><td>38</td><td>Transferencia de Calor</td><td>1</td></tr>
+        <tr><td>70</td><td>Trabajo de Grado</td><td>NULL</td></tr>
+        <tr><td colspan="3"><em>... (71 cursos en total hasta «Análisis y Diseño de Algoritmos»)</em></td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación analítica:</strong> Permite auditar el catálogo completo de 71 asignaturas. Además, revela que cursos transversales como <code>Trabajo de Grado</code> (ID 70) y <code>Práctica Estudiantil</code> (ID 71) tienen <code>ID_FACULTAD = NULL</code>, dato clave al realizar cruces por facultad.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">A5. Mostrar los estudiantes que estén cursando el semestre 2</div>
+    <pre>SELECT *
+FROM USUARIOS
+WHERE ID_ROL = 1
+  AND SEMESTRE = 2;</pre>
+    <table>
+      <thead><tr><th>ID_USUARIO</th><th>NOMBRE</th><th>APELLIDO</th><th>SEMESTRE</th><th>ID_ROL</th></tr></thead>
+      <tbody><tr><td>20</td><td>Mads</td><td>Nielsen</td><td>2</td><td>1</td></tr></tbody>
+    </table>
+    <div class="interp"><strong>Interpretación analítica:</strong> Solo 1 estudiante registrado (Mads Nielsen) cursa actualmente segundo semestre, lo que sugiere baja cohorte activa en ese nivel o una oportunidad de seguimiento académico individualizado.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">A6. Mostrar los usuarios cuyo apellido sea 'Gomez'</div>
+    <pre>SELECT *
+FROM USUARIOS
+WHERE APELLIDO = 'Gomez';</pre>
+    <p class="note-box">Resultado: 0 filas devueltas (conjunto vacío).</p>
+    <div class="interp"><strong>Interpretación analítica:</strong> No existen usuarios con apellido exacto <code>'Gomez'</code> en el estado inicial de la base de datos. En analítica, un resultado vacío válido confirma integridad de búsqueda antes de realizar inserciones o reportes de homónimos.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">A7. Mostrar los estudiantes que pertenezcan al semestre 1 o al semestre 2</div>
+    <pre>SELECT *
+FROM USUARIOS
+WHERE ID_ROL = 1
+  AND SEMESTRE IN (1, 2);</pre>
+    <table>
+      <thead><tr><th>ID_USUARIO</th><th>NOMBRE</th><th>APELLIDO</th><th>SEMESTRE</th><th>ID_ROL</th></tr></thead>
+      <tbody>
+        <tr><td>12</td><td>Cal</td><td>Stone</td><td>1</td><td>1</td></tr>
+        <tr><td>18</td><td>Elisabeth</td><td>Doppler</td><td>1</td><td>1</td></tr>
+        <tr><td>20</td><td>Mads</td><td>Nielsen</td><td>2</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación analítica:</strong> Solo 3 de los 10 estudiantes (30%) pertenecen al ciclo inicial (semestres 1 y 2). Esta información orienta programas de retención temprana y nivelación académica.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">A8. Asignaturas de Ingeniería y Ciencias (ID_FACULTAD = 1) relacionadas con inteligencia o datos</div>
+    <pre>SELECT ID_CURSO, NOMBRE
+FROM CURSOS
+WHERE ID_FACULTAD = 1
+  AND (
+      NOMBRE LIKE '%Inteligentes%'
+      OR NOMBRE LIKE '%Aprendizaje%'
+      OR NOMBRE LIKE '%Datos%'
+  )
+ORDER BY NOMBRE ASC;</pre>
+    <table>
+      <thead><tr><th>ID_CURSO</th><th>NOMBRE</th></tr></thead>
+      <tbody>
+        <tr><td>20</td><td>Aprendizaje Automático</td></tr>
+        <tr><td>14</td><td>Comunicación de Datos</td></tr>
+        <tr><td>3</td><td>Estructuras de Datos</td></tr>
+        <tr><td>17</td><td>Gestión y Modelación de Datos</td></tr>
+        <tr><td>24</td><td>Sistemas Inteligentes</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación analítica:</strong> La Facultad 1 cuenta con 5 asignaturas directamente alineadas con IA y Ciencia de Datos, cubriendo fundamentos (Estructuras y Gestión de Datos) y líneas avanzadas (Aprendizaje Automático y Sistemas Inteligentes).</div>
+  </div>
+
+  <div class="page-break"></div>
+  <h2>3. Bloque B — Manipulación de Datos (DML: INSERT, UPDATE, DELETE y Verificación)</h2>
+  <p>Todas las operaciones de modificación fueron ejecutadas secuencialmente y verificadas mediante consultas <code>SELECT</code> antes de restaurar la base de datos a su estado original (480 registros).</p>
+
+  <div class="q-block">
+    <div class="q-title">B1. Insertar una nueva facultad en FACULTADES y verificar</div>
+    <pre>INSERT INTO FACULTADES (ID_FACULTAD, NOMBRE)
+VALUES (3, 'Ciencias Económicas y Administrativas');
+
+SELECT * FROM FACULTADES;</pre>
+    <table>
+      <thead><tr><th>ID_FACULTAD</th><th>NOMBRE</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Ingeniería y Ciencias</td></tr>
+        <tr><td>2</td><td>Humanidades y Ciencias Sociales</td></tr>
+        <tr><td>3</td><td>Ciencias Económicas y Administrativas</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Verificación e interpretación:</strong> El registro con <code>ID_FACULTAD = 3</code> quedó persistido correctamente, habilitando la creación futura de carreras o cursos asociados a una tercera facultad.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">B2 y B3. Eliminar la facultad insertada y verificar mediante SELECT</div>
+    <pre>DELETE FROM FACULTADES
+WHERE ID_FACULTAD = 3;
+
+SELECT * FROM FACULTADES;</pre>
+    <table>
+      <thead><tr><th>ID_FACULTAD</th><th>NOMBRE</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Ingeniería y Ciencias</td></tr>
+        <tr><td>2</td><td>Humanidades y Ciencias Sociales</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Verificación e interpretación:</strong> Se confirma la eliminación exacta filtrando por llave primaria (<code>ID_FACULTAD = 3</code>), evitando borrados accidentales sobre facultades con dependencias activas en <code>CARRERAS</code> y <code>CURSOS</code>.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">B4 y B5. Insertar un nuevo estudiante en USUARIOS (ID_ROL = 1) y verificar</div>
+    <pre>INSERT INTO USUARIOS (ID_USUARIO, NOMBRE, APELLIDO, SEMESTRE, ID_ROL)
+VALUES (22, 'Laura', 'Gomez', 1, 1);
+
+SELECT * FROM USUARIOS WHERE ID_USUARIO = 22;</pre>
+    <table>
+      <thead><tr><th>ID_USUARIO</th><th>NOMBRE</th><th>APELLIDO</th><th>SEMESTRE</th><th>ID_ROL</th></tr></thead>
+      <tbody><tr><td>22</td><td>Laura</td><td>Gomez</td><td>1</td><td>1</td></tr></tbody>
+    </table>
+    <div class="interp"><strong>Verificación e interpretación:</strong> Se asignó explícitamente <code>ID_ROL = 1</code> (Estudiante) respetando la restricción de llave foránea hacia <code>ROLES</code>, y se comprobó la inserción en <code>SEMESTRE = 1</code>.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">B6. Actualizar el semestre del estudiante con ID_USUARIO = 22 a semestre 4 y verificar</div>
+    <pre>UPDATE USUARIOS
+SET SEMESTRE = 4
+WHERE ID_USUARIO = 22;
+
+SELECT * FROM USUARIOS WHERE ID_USUARIO = 22;</pre>
+    <table>
+      <thead><tr><th>ID_USUARIO</th><th>NOMBRE</th><th>APELLIDO</th><th>SEMESTRE</th><th>ID_ROL</th></tr></thead>
+      <tbody><tr><td>22</td><td>Laura</td><td>Gomez</td><td>4</td><td>1</td></tr></tbody>
+    </table>
+    <div class="interp"><strong>Verificación e interpretación:</strong> La actualización modificó únicamente el campo <code>SEMESTRE</code> de <code>1</code> a <code>4</code> para el estudiante <code>ID_USUARIO = 22</code>, simulando un proceso de promoción o ajuste administrativo de nivel.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">B7 y B8. Eliminar el estudiante de prueba y verificar ausencia en la base de datos</div>
+    <pre>DELETE FROM USUARIOS
+WHERE ID_USUARIO = 22;
+
+SELECT * FROM USUARIOS WHERE ID_USUARIO = 22;
+SELECT COUNT(*) AS TOTAL_USUARIOS FROM USUARIOS;</pre>
+    <table>
+      <thead><tr><th>TOTAL_USUARIOS</th></tr></thead>
+      <tbody><tr><td>20</td></tr></tbody>
+    </table>
+    <p class="note-box">La consulta <code>WHERE ID_USUARIO = 22</code> devolvió 0 filas y el conteo global regresó a 20 usuarios.</p>
+    <div class="interp"><strong>Verificación e interpretación:</strong> Se garantizó la reversibilidad completa de la prueba DML sin alterar los 480 registros académicos originales.</div>
+  </div>
+
+  <div class="page-break"></div>
+  <h2>4. Bloque C — Cruces Relacionales y Carteleras (INNER JOIN)</h2>
+
+  <div class="q-block">
+    <div class="q-title">C1. Mostrar cada carrera junto con el nombre de su facultad</div>
+    <pre>SELECT ca.ID_CARRERA, ca.NOMBRE AS CARRERA, f.NOMBRE AS FACULTAD
+FROM CARRERAS ca
+INNER JOIN FACULTADES f ON ca.ID_FACULTAD = f.ID_FACULTAD
+ORDER BY ca.ID_CARRERA;</pre>
+    <table>
+      <thead><tr><th>ID_CARRERA</th><th>CARRERA</th><th>FACULTAD</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Ingeniería de Sistemas</td><td>Ingeniería y Ciencias</td></tr>
+        <tr><td>2</td><td>Ingeniería Mecánica</td><td>Ingeniería y Ciencias</td></tr>
+        <tr><td>3</td><td>Matemáticas Aplicadas</td><td>Ingeniería y Ciencias</td></tr>
+        <tr><td>4</td><td>Filosofía</td><td>Humanidades y Ciencias Sociales</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> Permite agrupar indicadores institucionales por unidad académica superior (facultad), mostrando que 3 de los 4 programas pertenecen a Ingeniería y Ciencias.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">C2 y C3. Listar usuarios con rol de Estudiante (C2) y con rol de Profesor (C3)</div>
+    <pre>-- C2: Estudiantes
+SELECT u.ID_USUARIO, u.NOMBRE, u.APELLIDO, u.SEMESTRE, r.NOMBRE AS ROL
+FROM USUARIOS u
+INNER JOIN ROLES r ON u.ID_ROL = r.ID_ROL
+WHERE r.NOMBRE = 'Estudiante';
+
+-- C3: Profesores
+SELECT u.ID_USUARIO, u.NOMBRE, u.APELLIDO, r.NOMBRE AS ROL
+FROM USUARIOS u
+INNER JOIN ROLES r ON u.ID_ROL = r.ID_ROL
+WHERE r.NOMBRE = 'Profesor';</pre>
+    <p class="note-box">Resultado: 10 estudiantes (IDs 11–20: Olive Stone, Cal Stone, Angelina Meyer, Jonas Kahnwald, Martha Nielsen, Bartosz Tiedemann, Franziska Doppler, Elisabeth Doppler, Magnus Nielsen, Mads Nielsen) y 10 profesores (IDs 1–10: Ben Stone a Robert Vance).</p>
+    <div class="interp"><strong>Interpretación:</strong> Filtrar por <code>r.NOMBRE</code> hace las consultas legibles e independientes de códigos numéricos mágicos, confirmando una proporción nominal de 1 profesor por cada estudiante registrado (10:10).</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">C4. Mostrar los cursos matriculados por cada estudiante (nombre del estudiante y del curso)</div>
+    <pre>SELECT DISTINCT
+       u.NOMBRE || ' ' || u.APELLIDO AS ESTUDIANTE,
+       c.NOMBRE AS CURSO
+FROM USUARIOS u
+INNER JOIN CURSOS_ESTUDIANTES ce ON u.ID_USUARIO = ce.ID_USUARIO
+INNER JOIN CALENDARIO_CURSOS cc ON ce.ID_CALENDARIO = cc.ID_CALENDARIO
+INNER JOIN CURSOS c ON cc.ID_CURSO = c.ID_CURSO
+ORDER BY ESTUDIANTE, CURSO;</pre>
+    <table>
+      <thead><tr><th>ESTUDIANTE</th><th>CURSO (Muestra representativa de 73 combinaciones únicas)</th></tr></thead>
+      <tbody>
+        <tr><td>Angelina Meyer</td><td>Filosofía Antigua, Teología (2 cursos)</td></tr>
+        <tr><td>Bartosz Tiedemann</td><td>Cinemática y Dinámica, Cálculo Diferencial, Cálculo Integral, ..., Álgebra Lineal (13 cursos)</td></tr>
+        <tr><td>Franziska Doppler</td><td>Arquitectura del Computador, Cinemática y Dinámica, ..., Álgebra Lineal (10 cursos)</td></tr>
+        <tr><td>Jonas Kahnwald</td><td>13 cursos distintos (28 franjas horarias)</td></tr>
+        <tr><td>Mads Nielsen</td><td>3 cursos distintos (5 franjas horarias)</td></tr>
+        <tr><td>Magnus Nielsen</td><td>14 cursos distintos (29 franjas horarias)</td></tr>
+        <tr><td>Martha Nielsen / Olive Stone</td><td>9 cursos distintos cada una (19 franjas horarias c/u)</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> Existen 151 registros en <code>CURSOS_ESTUDIANTES</code> que corresponden a <strong>73 inscripciones únicas estudiante–curso</strong> (porque una misma asignatura tiene 2 o 3 sesiones semanales en <code>CALENDARIO_CURSOS</code>). Usar <code>DISTINCT</code> evita duplicar asignaturas en el reporte por estudiante.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">C5. Mostrar todos los cursos programados con el nombre del salón y del edificio</div>
+    <pre>SELECT cc.ID_CALENDARIO, c.NOMBRE AS CURSO, cc.DIA, cc.HORA_INICIO, cc.HORA_FIN,
+       s.NOMBRE AS SALON, e.NOMBRE AS EDIFICIO
+FROM CALENDARIO_CURSOS cc
+INNER JOIN CURSOS c ON cc.ID_CURSO = c.ID_CURSO
+INNER JOIN SALONES s ON cc.ID_SALON = s.ID_SALON
+INNER JOIN EDIFICIOS e ON s.ID_EDIFICIO = e.ID_EDIFICIO
+ORDER BY cc.ID_CALENDARIO;</pre>
+    <table>
+      <thead><tr><th>ID_CALENDARIO</th><th>CURSO</th><th>DIA</th><th>HORA_INICIO</th><th>HORA_FIN</th><th>SALON</th><th>EDIFICIO</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Introducción a la Programación</td><td>Martes</td><td>08:00 AM</td><td>10:00 AM</td><td>1.4</td><td>El Lago</td></tr>
+        <tr><td>2</td><td>Introducción a la Programación</td><td>Jueves</td><td>08:00 AM</td><td>10:00 AM</td><td>1.4</td><td>El Lago</td></tr>
+        <tr><td>3</td><td>Estructuras de Datos</td><td>Martes</td><td>10:00 AM</td><td>12:00 PM</td><td>3.4</td><td>Almendros</td></tr>
+        <tr><td>7</td><td>Desarrollo de Videouegos</td><td>Martes</td><td>02:00 PM</td><td>05:00 PM</td><td>3.2</td><td>Palmas</td></tr>
+        <tr><td colspan="7"><em>... (72 franjas programadas en total en CALENDARIO_CURSOS)</em></td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> Vincula la programación académica con la infraestructura física, permitiendo auditar ocupación de aulas por edificio y detectar posibles cruces de salón.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">C6. Cartelera de programación para el día Martes</div>
+    <pre>SELECT c.NOMBRE AS CURSO, cc.HORA_INICIO, cc.HORA_FIN,
+       s.NOMBRE AS SALON, e.NOMBRE AS EDIFICIO,
+       p.NOMBRE || ' ' || p.APELLIDO AS PROFESOR
+FROM CALENDARIO_CURSOS cc
+INNER JOIN CURSOS c ON cc.ID_CURSO = c.ID_CURSO
+INNER JOIN SALONES s ON cc.ID_SALON = s.ID_SALON
+INNER JOIN EDIFICIOS e ON s.ID_EDIFICIO = e.ID_EDIFICIO
+INNER JOIN USUARIOS p ON cc.ID_PROFESOR = p.ID_USUARIO
+WHERE cc.DIA = 'Martes'
+ORDER BY ((CAST(substr(trim(cc.HORA_INICIO),1,2) AS INTEGER)%12)*60
+  + CAST(substr(trim(cc.HORA_INICIO),4,2) AS INTEGER)
+  + CASE WHEN upper(trim(cc.HORA_INICIO)) LIKE '%PM' THEN 720 ELSE 0 END), c.NOMBRE;</pre>
+    <table>
+      <thead><tr><th>CURSO</th><th>INICIO</th><th>FIN</th><th>SALON</th><th>EDIFICIO</th><th>PROFESOR</th></tr></thead>
+      <tbody>
+        <tr><td>Antropología Filosófica</td><td>08:00 AM</td><td>10:00 AM</td><td>3.6</td><td>Almendros</td><td>Zeke Landon</td></tr>
+        <tr><td>Cálculo Diferencial</td><td>08:00 AM</td><td>10:00 AM</td><td>2.5</td><td>El Lago</td><td>Grace Stone</td></tr>
+        <tr><td>Introducción a la Programación</td><td>08:00 AM</td><td>10:00 AM</td><td>1.4</td><td>El Lago</td><td>Ben Stone</td></tr>
+        <tr><td>Programación Paralela</td><td>08:00 AM</td><td>10:00 AM</td><td>3.3</td><td>Palmas</td><td>Ulrich Nielsen</td></tr>
+        <tr><td>Química y Ciencia de Materiales</td><td>08:00 AM</td><td>10:00 AM</td><td>3.6</td><td>El Lago</td><td>Claudia Tiedemann</td></tr>
+        <tr><td>Mecánica de Sólidos</td><td>09:00 AM</td><td>12:00 PM</td><td>2.3</td><td>El Lago</td><td>Saanvi Bahl</td></tr>
+        <tr><td>Cálculo Integral</td><td>10:00 AM</td><td>12:00 PM</td><td>3.3</td><td>El Lago</td><td>Jared Vásquez</td></tr>
+        <tr><td>Estructuras de Datos</td><td>10:00 AM</td><td>12:00 PM</td><td>3.4</td><td>Almendros</td><td>Ben Stone</td></tr>
+        <tr><td>Álgebra Lineal</td><td>10:00 AM</td><td>12:00 PM</td><td>3.1</td><td>El Lago</td><td>Grace Stone</td></tr>
+        <tr><td>Cálculo Multivariado</td><td>02:00 PM</td><td>04:00 PM</td><td>2.1</td><td>El Lago</td><td>Jared Vásquez</td></tr>
+        <tr><td>Desarrollo de Videouegos</td><td>02:00 PM</td><td>05:00 PM</td><td>3.2</td><td>Palmas</td><td>Ben Stone</td></tr>
+        <tr><td>Propiedades de los Materiales</td><td>02:00 PM</td><td>04:00 PM</td><td>3.5</td><td>El Lago</td><td>Claudia Tiedemann</td></tr>
+        <tr><td>Transferencia de Calor</td><td>02:00 PM</td><td>04:00PM</td><td>1.5</td><td>El Samán</td><td>Saanvi Bahl</td></tr>
+        <tr><td>Aprendizaje Automático</td><td>04:00 PM</td><td>06:00 PM</td><td>1.1</td><td>El Samán</td><td>Robert Vance</td></tr>
+        <tr><td>Diseño Mecánico</td><td>04:00 PM</td><td>06:00 PM</td><td>3.4</td><td>El Lago</td><td>Claudia Tiedemann</td></tr>
+        <tr><td>Máquinas Térmicas e Hidráulicas</td><td>04:00 PM</td><td>06:00 PM</td><td>1.5</td><td>El Samán</td><td>Saanvi Bahl</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> El día Martes concentra 16 sesiones; la franja pico es de 08:00 AM a 10:00 AM (5 cursos simultáneos) y el edificio con mayor carga ese día es <strong>El Lago</strong> (9 sesiones). Además, se evidencia un detalle de calidad de datos: <code>Transferencia de Calor</code> tiene <code>04:00PM</code> sin espacio.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">C7. Horario completo de un estudiante específico (ID_USUARIO = 11: Olive Stone)</div>
+    <pre>SELECT u.NOMBRE || ' ' || u.APELLIDO AS ESTUDIANTE,
+       cc.DIA, cc.HORA_INICIO, cc.HORA_FIN, c.NOMBRE AS CURSO, s.NOMBRE AS SALON
+FROM CURSOS_ESTUDIANTES ce
+INNER JOIN USUARIOS u ON ce.ID_USUARIO = u.ID_USUARIO
+INNER JOIN CALENDARIO_CURSOS cc ON ce.ID_CALENDARIO = cc.ID_CALENDARIO
+INNER JOIN CURSOS c ON cc.ID_CURSO = c.ID_CURSO
+INNER JOIN SALONES s ON cc.ID_SALON = s.ID_SALON
+WHERE u.ID_USUARIO = 11
+ORDER BY CASE cc.DIA WHEN 'Lunes' THEN 1 WHEN 'Martes' THEN 2
+  WHEN 'Miércoles' THEN 3 WHEN 'Jueves' THEN 4 WHEN 'Viernes' THEN 5 ELSE 6 END,
+  cc.HORA_INICIO;</pre>
+    <p class="note-box">Resultado: 19 sesiones semanales de lunes a viernes para Olive Stone (Teoría de Probabilidades, Física Térmica y Ondulatoria, Teología, Cinemática y Dinámica, Cálculo Diferencial, Álgebra Lineal, Cálculo Integral, Cálculo Multivariado y Álgebra Moderna).</p>
+    <div class="interp"><strong>Interpretación:</strong> Permite generar el horario personalizado de cada estudiante y detectar inmediatamente conflictos horarios (por ejemplo, Olive tiene Teoría de Probabilidades y Física Térmica simultáneamente lunes y miércoles a las 08:00 AM).</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">C8 y C9. Profesores registrados vs. ofertados en calendario (C8) y cursos que orientan (C9)</div>
+    <pre>-- C8 (1): Profesores registrados (ID_ROL = 2)
+SELECT u.ID_USUARIO, u.NOMBRE || ' ' || u.APELLIDO AS PROFESOR
+FROM USUARIOS u INNER JOIN ROLES r ON u.ID_ROL = r.ID_ROL
+WHERE r.NOMBRE = 'Profesor' ORDER BY u.ID_USUARIO;
+
+-- C8 (2): Profesores con cursos en CALENDARIO_CURSOS
+SELECT DISTINCT p.ID_USUARIO, p.NOMBRE || ' ' || p.APELLIDO AS PROFESOR
+FROM USUARIOS p INNER JOIN CALENDARIO_CURSOS cc ON p.ID_USUARIO = cc.ID_PROFESOR
+ORDER BY p.ID_USUARIO;
+
+-- C9: Profesores y nombres de los cursos ofertados que orientan
+SELECT DISTINCT p.NOMBRE || ' ' || p.APELLIDO AS PROFESOR, c.NOMBRE AS CURSO_OFERTADO
+FROM USUARIOS p
+INNER JOIN CALENDARIO_CURSOS cc ON p.ID_USUARIO = cc.ID_PROFESOR
+INNER JOIN CURSOS c ON cc.ID_CURSO = c.ID_CURSO
+ORDER BY PROFESOR, CURSO_OFERTADO;</pre>
+    <p class="note-box">Resultado: Los 10 profesores registrados aparecen activos en <code>CALENDARIO_CURSOS</code>, cubriendo 40 asignaciones distintas profesor–curso (desde 1 curso para Charlotte Doppler hasta 8 cursos distintos para Saanvi Bahl).</p>
+    <div class="interp"><strong>Interpretación:</strong> No hay docentes ociosos en el sistema (100% de cobertura en programación), pero sí existe un desbalance notable en la carga académica asignada (Saanvi Bahl dicta 18 franjas frente a 2 de Charlotte Doppler).</div>
+  </div>
+
+  <div class="page-break"></div>
+  <h2>5. Bloque D — Auditoría de Registros Huérfanos (LEFT JOIN / Subconsultas)</h2>
+
+  <div class="q-block">
+    <div class="q-title">D1. Estudiantes registrados sin ningún curso matriculado en CURSOS_ESTUDIANTES</div>
+    <pre>SELECT u.ID_USUARIO, u.NOMBRE, u.APELLIDO, u.SEMESTRE
+FROM USUARIOS u
+LEFT JOIN CURSOS_ESTUDIANTES ce ON u.ID_USUARIO = ce.ID_USUARIO
+WHERE u.ID_ROL = 1
+  AND ce.ID_USUARIO IS NULL;</pre>
+    <table>
+      <thead><tr><th>ID_USUARIO</th><th>NOMBRE</th><th>APELLIDO</th><th>SEMESTRE</th></tr></thead>
+      <tbody>
+        <tr><td>12</td><td>Cal</td><td>Stone</td><td>1</td></tr>
+        <tr><td>18</td><td>Elisabeth</td><td>Doppler</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> Los únicos 2 estudiantes sin matrícula académica activa son precisamente los dos estudiantes de <strong>primer semestre</strong> (20% del estudiantado). Requieren acompañamiento inmediato de Registro y Bienestar para prevenir deserción temprana.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">D2. Cursos del catálogo general (CURSOS) sin ningún horario en CALENDARIO_CURSOS</div>
+    <pre>SELECT c.ID_CURSO, c.NOMBRE
+FROM CURSOS c
+LEFT JOIN CALENDARIO_CURSOS cc ON c.ID_CURSO = cc.ID_CURSO
+WHERE cc.ID_CALENDARIO IS NULL
+ORDER BY c.ID_CURSO;</pre>
+    <p class="note-box">Resultado: 35 cursos sin programación horaria (ej.: ID 2 Introducción al Modelado de Sistemas, ID 5 POO, ID 7 Programación Funcional, ID 14 Comunicación de Datos, ID 17 Gestión y Modelación de Datos, ID 18 Sistemas Operativos, ID 25 Computación en la Nube, ID 70 Trabajo de Grado, etc.).</p>
+    <div class="interp"><strong>Interpretación:</strong> Casi la mitad del catálogo (35 de 71 cursos, 49.3%) no fue ofertada en el calendario actual. Esta auditoría permite revisar si corresponden a asignaturas de semestres no abiertos, electivas suspendidas o pendientes de asignar docente.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">D3. Cursos existentes en el sistema sin ningún estudiante matriculado</div>
+    <pre>SELECT c.ID_CURSO, c.NOMBRE
+FROM CURSOS c
+LEFT JOIN CALENDARIO_CURSOS cc ON c.ID_CURSO = cc.ID_CURSO
+LEFT JOIN CURSOS_ESTUDIANTES ce ON cc.ID_CALENDARIO = ce.ID_CALENDARIO
+GROUP BY c.ID_CURSO, c.NOMBRE
+HAVING COUNT(ce.ID_USUARIO) = 0
+ORDER BY c.ID_CURSO;</pre>
+    <p class="note-box">Resultado: 48 cursos en total no tienen estudiantes inscritos (35 por no tener horario + 13/14 cursos ofertados con 0 inscritos).</p>
+    <div class="interp"><strong>Interpretación:</strong> De los 71 cursos del catálogo, solo 23 registran estudiantes matriculados (32.4%), lo cual refleja una oferta amplia frente a una población estudiantil actual reducida (10 estudiantes).</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">D4. Cursos sí ofertados en CALENDARIO_CURSOS pero sin estudiantes matriculados</div>
+    <pre>SELECT DISTINCT c.ID_CURSO, c.NOMBRE, cc.ID_CALENDARIO, cc.DIA, cc.HORA_INICIO
+FROM CALENDARIO_CURSOS cc
+INNER JOIN CURSOS c ON cc.ID_CURSO = c.ID_CURSO
+LEFT JOIN CURSOS_ESTUDIANTES ce ON cc.ID_CALENDARIO = ce.ID_CALENDARIO
+WHERE ce.ID_USUARIO IS NULL
+ORDER BY c.ID_CURSO, cc.ID_CALENDARIO;</pre>
+    <table>
+      <thead><tr><th>ID_CURSO</th><th>NOMBRE</th><th>ID_CALENDARIO</th><th>DIA / HORA</th></tr></thead>
+      <tbody>
+        <tr><td>19</td><td>Programación Paralela</td><td>53, 54</td><td>Martes y Jueves 08:00 AM</td></tr>
+        <tr><td>20</td><td>Aprendizaje Automático</td><td>67, 68</td><td>Martes y Jueves 04:00 PM</td></tr>
+        <tr><td>22</td><td>Introducción a la Seguridad Informática</td><td>69, 70</td><td>Miércoles y Viernes 04:00 PM</td></tr>
+        <tr><td>24</td><td>Sistemas Inteligentes</td><td>71, 72</td><td>Lunes y Miércoles 10:00 AM</td></tr>
+        <tr><td>26</td><td>Desarrollo de Videouegos</td><td>7, 8</td><td>Martes y Viernes 02:00 PM</td></tr>
+        <tr><td>38–40, 49, 52, 53, 65–67, 71</td><td>Otras 16 secciones sin inscritos (Transferencia de Calor, Diseño Mecánico, Máquinas Térmicas, Álgebra Moderna sec. 66, Estadística Aplicada, Optimización, Antropología, Filosofía de la Ciencia, Ética, Práctica Estudiantil)</td><td>49–52, 63–66, 21, 27–28, 33–34, 22, 29, 30</td><td>Horarios varios</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> Hay <strong>26 secciones ya programadas</strong> (con salón y docente reservados) sin ningún estudiante inscrito. Cancelar o fusionar estas secciones liberaría salones y horas docentes para materias de mayor demanda.</div>
+  </div>
+
+  <div class="page-break"></div>
+  <h2>6. Bloque E — Agregaciones, Estadísticas y Cupos (GROUP BY / HAVING)</h2>
+
+  <div class="q-block">
+    <div class="q-title">E1 a E4. Estadísticas generales de población estudiantil y docente</div>
+    <pre>-- E1: Total de estudiantes
+SELECT COUNT(*) AS TOTAL_ESTUDIANTES FROM USUARIOS WHERE ID_ROL = 1;
+
+-- E2: Total de profesores y estudiantes en una sola consulta
+SELECT SUM(CASE WHEN r.NOMBRE = 'Profesor' THEN 1 ELSE 0 END) AS TOTAL_PROFESORES,
+       SUM(CASE WHEN r.NOMBRE = 'Estudiante' THEN 1 ELSE 0 END) AS TOTAL_ESTUDIANTES
+FROM USUARIOS u INNER JOIN ROLES r ON u.ID_ROL = r.ID_ROL;
+
+-- E3: Promedio del semestre de los estudiantes
+SELECT ROUND(AVG(SEMESTRE), 2) AS PROMEDIO_SEMESTRE FROM USUARIOS WHERE ID_ROL = 1;
+
+-- E4: Estudiante(s) en el semestre más alto
+SELECT ID_USUARIO, NOMBRE, APELLIDO, SEMESTRE
+FROM USUARIOS WHERE ID_ROL = 1
+  AND SEMESTRE = (SELECT MAX(SEMESTRE) FROM USUARIOS WHERE ID_ROL = 1);</pre>
+    <table>
+      <thead><tr><th>Indicador</th><th>Resultado</th></tr></thead>
+      <tbody>
+        <tr><td>E1. Total estudiantes</td><td><strong>10</strong></td></tr>
+        <tr><td>E2. Profesores / Estudiantes</td><td><strong>10</strong> profesores / <strong>10</strong> estudiantes</td></tr>
+        <tr><td>E3. Promedio de semestre</td><td><strong>4.0</strong></td></tr>
+        <tr><td>E4. Semestre más alto</td><td><strong>Magnus Nielsen</strong> (ID 19, Semestre <strong>6</strong>)</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> La población estudiantil se concentra en ciclos intermedios (promedio 4.0) y tiene a Magnus Nielsen como próximo candidato a etapas terminales (6.º semestre).</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">E5 y E6. Cursos ofertados por facultad (E5) y facultades con más de 3 carreras (E6)</div>
+    <pre>-- E5: Cursos ofertados por facultad
+SELECT f.NOMBRE AS FACULTAD,
+       COUNT(DISTINCT c.ID_CURSO) AS CURSOS_CATALOGO,
+       COUNT(DISTINCT cc.ID_CURSO) AS CURSOS_CON_HORARIO,
+       COUNT(cc.ID_CALENDARIO) AS TOTAL_SECCIONES_OFERTADAS
+FROM FACULTADES f
+LEFT JOIN CURSOS c ON f.ID_FACULTAD = c.ID_FACULTAD
+LEFT JOIN CALENDARIO_CURSOS cc ON c.ID_CURSO = cc.ID_CURSO
+GROUP BY f.ID_FACULTAD, f.NOMBRE;
+
+-- E6: Facultades con más de 3 carreras
+SELECT f.NOMBRE AS FACULTAD, COUNT(ca.ID_CARRERA) AS TOTAL_CARRERAS
+FROM FACULTADES f INNER JOIN CARRERAS ca ON f.ID_FACULTAD = ca.ID_FACULTAD
+GROUP BY f.ID_FACULTAD, f.NOMBRE
+HAVING COUNT(ca.ID_CARRERA) > 3;</pre>
+    <table>
+      <thead><tr><th>FACULTAD</th><th>CURSOS_CATALOGO</th><th>CURSOS_CON_HORARIO</th><th>SECCIONES_OFERTADAS</th></tr></thead>
+      <tbody>
+        <tr><td>Ingeniería y Ciencias</td><td>54</td><td>30</td><td>65</td></tr>
+        <tr><td>Humanidades y Ciencias Sociales</td><td>15</td><td>5</td><td>6</td></tr>
+      </tbody>
+    </table>
+    <p class="note-box">Nota E5: 2 cursos (<code>Trabajo de Grado</code> y <code>Práctica Estudiantil</code>, esta última con 1 sección) tienen <code>ID_FACULTAD IS NULL</code>. E6 devuelve 0 filas porque Ingeniería tiene exactamente 3 carreras y Humanidades 1.</p>
+    <div class="interp"><strong>Interpretación:</strong> El 91.5% de las secciones asignadas a facultad pertenecen a Ingeniería y Ciencias. Ninguna facultad supera el umbral de 3 carreras, lo que indica estructura compacta de programas.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">E7, E8 y E9. Estudiantes por carrera (E7), carrera líder (E8) y edificio con más salones (E9)</div>
+    <pre>-- E7: Estudiantes por carrera
+SELECT ca.NOMBRE AS CARRERA, COUNT(ce.ID_USUARIO) AS TOTAL_ESTUDIANTES
+FROM CARRERAS ca LEFT JOIN CARRERAS_ESTUDIANTES ce ON ca.ID_CARRERA = ce.ID_CARRERA
+GROUP BY ca.ID_CARRERA, ca.NOMBRE ORDER BY TOTAL_ESTUDIANTES DESC;
+
+-- E8: Carrera con más estudiantes -> agregar LIMIT 1 sobre E7
+-- E9: Edificio con mayor cantidad de salones
+SELECT e.NOMBRE AS EDIFICIO, COUNT(s.ID_SALON) AS TOTAL_SALONES
+FROM EDIFICIOS e INNER JOIN SALONES s ON e.ID_EDIFICIO = s.ID_EDIFICIO
+GROUP BY e.ID_EDIFICIO, e.NOMBRE ORDER BY TOTAL_SALONES DESC LIMIT 1;</pre>
+    <table>
+      <thead><tr><th>CARRERA (E7)</th><th>ESTUDIANTES</th><th>EDIFICIO (E9)</th><th>SALONES</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Ingeniería Mecánica</strong> (E8 líder)</td><td><strong>4</strong></td><td><strong>El Lago</strong> (líder)</td><td><strong>18</strong></td></tr>
+        <tr><td>Ingeniería de Sistemas</td><td>3</td><td>El Samán / Almendros</td><td>8 c/u</td></tr>
+        <tr><td>Matemáticas Aplicadas</td><td>2</td><td>Palmas</td><td>6</td></tr>
+        <tr><td>Filosofía</td><td>1</td><td>Cedro Rosado</td><td>2</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> <strong>Ingeniería Mecánica</strong> lidera en matrícula (40% del estudiantado), y el edificio <strong>El Lago</strong> concentra 18 de los 42 salones (42.9% de la capacidad física instalada).</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">E10. Total de cursos ofertados que orienta cada docente</div>
+    <pre>SELECT p.ID_USUARIO, p.NOMBRE || ' ' || p.APELLIDO AS PROFESOR,
+       COUNT(cc.ID_CALENDARIO) AS SECCIONES_OFERTADAS,
+       COUNT(DISTINCT cc.ID_CURSO) AS CURSOS_DISTINTOS
+FROM USUARIOS p
+INNER JOIN ROLES r ON p.ID_ROL = r.ID_ROL
+LEFT JOIN CALENDARIO_CURSOS cc ON p.ID_USUARIO = cc.ID_PROFESOR
+WHERE r.NOMBRE = 'Profesor'
+GROUP BY p.ID_USUARIO, PROFESOR
+ORDER BY SECCIONES_OFERTADAS DESC, CURSOS_DISTINTOS DESC;</pre>
+    <table>
+      <thead><tr><th>PROFESOR</th><th>SECCIONES</th><th>CURSOS_DISTINTOS</th><th>PROFESOR</th><th>SECCIONES</th><th>CURSOS_DISTINTOS</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Saanvi Bahl</strong></td><td><strong>18</strong></td><td><strong>8</strong></td><td>Mikaela Stone</td><td>6</td><td>4</td></tr>
+        <tr><td>Jared Vásquez</td><td>8</td><td>5</td><td>Robert Vance</td><td>6</td><td>3</td></tr>
+        <tr><td>Claudia Tiedemann</td><td>8</td><td>5</td><td>Zeke Landon</td><td>4</td><td>4</td></tr>
+        <tr><td>Ben Stone</td><td>8</td><td>4</td><td>Ulrich Nielsen</td><td>4</td><td>2</td></tr>
+        <tr><td>Grace Stone</td><td>8</td><td>4</td><td>Charlotte Doppler</td><td>2</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> <strong>Saanvi Bahl</strong> concentra la mayor carga docente (18 secciones y 8 asignaturas distintas, equivalente al 25% de toda la programación). Es un punto crítico de riesgo operativo por concentración docente.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">E11 y E12. Matrículas por estudiante (E11) y estudiantes con menos de 10 cursos (E12)</div>
+    <pre>-- E11 y E12 integrados (distinguiendo inscripciones por sección vs. cursos distintos)
+SELECT u.ID_USUARIO, u.NOMBRE || ' ' || u.APELLIDO AS ESTUDIANTE,
+       COUNT(ce.ID_CALENDARIO) AS SECCIONES_INSCRITAS,
+       COUNT(DISTINCT cc.ID_CURSO) AS CURSOS_DISTINTOS
+FROM USUARIOS u
+LEFT JOIN CURSOS_ESTUDIANTES ce ON u.ID_USUARIO = ce.ID_USUARIO
+LEFT JOIN CALENDARIO_CURSOS cc ON ce.ID_CALENDARIO = cc.ID_CALENDARIO
+WHERE u.ID_ROL = 1
+GROUP BY u.ID_USUARIO, ESTUDIANTE
+-- Para E12 agregar: HAVING COUNT(DISTINCT cc.ID_CURSO) &lt; 10
+ORDER BY SECCIONES_INSCRITAS DESC, u.ID_USUARIO;</pre>
+    <table>
+      <thead><tr><th>ESTUDIANTE</th><th>SECCIONES</th><th>CURSOS_DISTINTOS</th><th>ESTUDIANTE</th><th>SECCIONES</th><th>CURSOS_DISTINTOS</th></tr></thead>
+      <tbody>
+        <tr><td>Magnus Nielsen</td><td>29</td><td>14</td><td>Martha Nielsen</td><td>19</td><td>9 (&lt;10 cursos)</td></tr>
+        <tr><td>Jonas Kahnwald</td><td>28</td><td>13</td><td>Mads Nielsen</td><td>5</td><td>3 (&lt;10 en ambos)</td></tr>
+        <tr><td>Bartosz Tiedemann</td><td>28</td><td>13</td><td>Angelina Meyer</td><td>2</td><td>2 (&lt;10 en ambos)</td></tr>
+        <tr><td>Franziska Doppler</td><td>21</td><td>10</td><td>Cal Stone</td><td>0</td><td>0 (&lt;10 en ambos)</td></tr>
+        <tr><td>Olive Stone</td><td>19</td><td>9 (&lt;10 cursos)</td><td>Elisabeth Doppler</td><td>0</td><td>0 (&lt;10 en ambos)</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> Cuatro estudiantes tienen menos de 10 inscripciones en calendario (Cal, Elisabeth, Angelina, Mads) y 6 estudiantes cursan menos de 10 asignaturas distintas (se suman Olive y Martha). En el extremo opuesto, Magnus, Jonas y Bartosz presentan sobrecarga académica extrema (13–14 materias).</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">E13. Curso con mayor cantidad de matrículas y mayor cantidad de estudiantes únicos</div>
+    <pre>SELECT c.ID_CURSO, c.NOMBRE AS CURSO,
+       COUNT(ce.ID_USUARIO) AS TOTAL_MATRICULAS,
+       COUNT(DISTINCT ce.ID_USUARIO) AS ESTUDIANTES_UNICOS
+FROM CURSOS c
+INNER JOIN CALENDARIO_CURSOS cc ON c.ID_CURSO = cc.ID_CURSO
+INNER JOIN CURSOS_ESTUDIANTES ce ON cc.ID_CALENDARIO = ce.ID_CALENDARIO
+GROUP BY c.ID_CURSO, c.NOMBRE
+ORDER BY TOTAL_MATRICULAS DESC, ESTUDIANTES_UNICOS DESC
+LIMIT 5;</pre>
+    <table>
+      <thead><tr><th>ID_CURSO</th><th>CURSO</th><th>TOTAL_MATRICULAS (franjas)</th><th>ESTUDIANTES_UNICOS</th></tr></thead>
+      <tbody>
+        <tr><td>28</td><td><strong>Cinemática y Dinámica</strong></td><td><strong>18</strong></td><td>6</td></tr>
+        <tr><td>30</td><td>Física Térmica y Ondulatoria</td><td>15</td><td>5</td></tr>
+        <tr><td>44</td><td><strong>Cálculo Diferencial</strong></td><td>14</td><td><strong>7</strong></td></tr>
+        <tr><td>48 / 47 / 45</td><td>Cálculo Multivariado / Integral / Álgebra Lineal</td><td>12 c/u</td><td>6 c/u</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> <strong>Cinemática y Dinámica</strong> lidera en inscripciones totales por sección (18, al tener 3 sesiones semanales × 6 estudiantes), mientras que <strong>Cálculo Diferencial</strong> lidera en estudiantes únicos (7 de los 10 estudiantes de la universidad).</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">E14. Análisis de Demanda y Cupos: secciones con 5 o más estudiantes inscritos</div>
+    <pre>SELECT cc.ID_CALENDARIO, c.NOMBRE AS CURSO, cc.DIA, cc.CUPO,
+       COUNT(ce.ID_USUARIO) AS INSCRITOS
+FROM CALENDARIO_CURSOS cc
+INNER JOIN CURSOS c ON cc.ID_CURSO = c.ID_CURSO
+INNER JOIN CURSOS_ESTUDIANTES ce ON cc.ID_CALENDARIO = ce.ID_CALENDARIO
+GROUP BY cc.ID_CALENDARIO, c.NOMBRE, cc.DIA, cc.CUPO
+HAVING COUNT(ce.ID_USUARIO) >= 5
+ORDER BY INSCRITOS DESC, cc.ID_CALENDARIO;</pre>
+    <table>
+      <thead><tr><th>ID_CALENDARIO</th><th>CURSO</th><th>DIA</th><th>CUPO</th><th>INSCRITOS</th><th>% OCUPACIÓN</th></tr></thead>
+      <tbody>
+        <tr><td>13, 14</td><td>Cálculo Diferencial</td><td>Martes, Jueves</td><td>30</td><td>7</td><td>23.3%</td></tr>
+        <tr><td>15, 16</td><td>Álgebra Lineal</td><td>Martes, Jueves</td><td>30</td><td>6</td><td>20.0%</td></tr>
+        <tr><td>23, 24</td><td>Cálculo Integral</td><td>Martes, Jueves</td><td>20</td><td>6</td><td>30.0%</td></tr>
+        <tr><td>25, 26</td><td>Cálculo Multivariado</td><td>Martes, Jueves</td><td>20</td><td>6</td><td>30.0%</td></tr>
+        <tr><td>31</td><td>Teología</td><td>Lunes</td><td>30</td><td>6</td><td>20.0%</td></tr>
+        <tr><td>35, 36, 37</td><td>Cinemática y Dinámica</td><td>Lun, Mié, Vie</td><td>30</td><td>6</td><td>20.0%</td></tr>
+        <tr><td>38, 39, 40</td><td>Física Térmica y Ondulatoria</td><td>Lun, Mié, Vie</td><td>30</td><td>5</td><td>16.7%</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Interpretación:</strong> Hay 15 secciones con 5 o más inscritos, pero ninguna supera el 30% de su <code>CUPO</code> máximo (capacidad de 20–30 plazas frente a 5–7 inscritos). Existe holgura para reasignar estas clases a aulas de menor capacidad y optimizar el uso de salones.</div>
+  </div>
+
+  <div class="page-break"></div>
+  <h2>7. Parte II — Retos Integradores e Inteligencia Artificial</h2>
+
+  <div class="q-block">
+    <div class="q-title">Reto Integrador 1: Carga Académica por Carrera (Agregación Múltiple sin Producto Cartesiano)</div>
+    <pre>SELECT ca.NOMBRE AS CARRERA,
+       f.NOMBRE AS FACULTAD,
+       COUNT(DISTINCT cc.ID_CURSO) AS TOTAL_CURSOS_MALLA,
+       COUNT(DISTINCT ce.ID_USUARIO) AS ESTUDIANTES_MATRICULADOS
+FROM CARRERAS ca
+INNER JOIN FACULTADES f ON ca.ID_FACULTAD = f.ID_FACULTAD
+LEFT JOIN CURSOS_CARRERAS cc ON ca.ID_CARRERA = cc.ID_CARRERA
+LEFT JOIN CARRERAS_ESTUDIANTES ce ON ca.ID_CARRERA = ce.ID_CARRERA
+GROUP BY ca.ID_CARRERA, ca.NOMBRE, f.NOMBRE
+ORDER BY ca.ID_CARRERA;</pre>
+    <table>
+      <thead><tr><th>CARRERA</th><th>FACULTAD</th><th>TOTAL_CURSOS_MALLA</th><th>ESTUDIANTES_MATRICULADOS</th></tr></thead>
+      <tbody>
+        <tr><td>Ingeniería de Sistemas</td><td>Ingeniería y Ciencias</td><td>37</td><td>3</td></tr>
+        <tr><td>Ingeniería Mecánica</td><td>Ingeniería y Ciencias</td><td>25</td><td>4</td></tr>
+        <tr><td>Matemáticas Aplicadas</td><td>Ingeniería y Ciencias</td><td>22</td><td>2</td></tr>
+        <tr><td>Filosofía</td><td>Humanidades y Ciencias Sociales</td><td>17</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <div class="interp"><strong>Análisis técnico y de gestión:</strong> Un <code>COUNT(*)</code> simple habría multiplicado filas (e.g., 37 × 3 = 111 para Sistemas). El uso de <code>COUNT(DISTINCT ...)</code> neutraliza el producto cartesiano y muestra con exactitud que <strong>Ingeniería de Sistemas</strong> posee la malla curricular más extensa (37 asignaturas), aunque <strong>Ingeniería Mecánica</strong> concentra mayor matrícula (4 estudiantes).</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-title">Reto Integrador 2: Auditoría Text-to-SQL — Cruces de Horario Estudiantil</div>
+    <p><strong>Prompt evaluado:</strong> <em>"Identifica qué estudiantes tienen cruces de horario (dos clases el mismo día y a la misma hora) en university_db"</em>.</p>
+
+    <h3>1) Consulta típica generada por Text-to-SQL (enfoque ingenuo con igualdad exacta)</h3>
+    <pre>SELECT DISTINCT u.ID_USUARIO, u.NOMBRE || ' ' || u.APELLIDO AS ESTUDIANTE,
+       c1.DIA, c1.HORA_INICIO, c1.ID_CALENDARIO AS SEC_1, c2.ID_CALENDARIO AS SEC_2
+FROM CURSOS_ESTUDIANTES ce1
+INNER JOIN CURSOS_ESTUDIANTES ce2
+    ON ce1.ID_USUARIO = ce2.ID_USUARIO AND ce1.ID_CALENDARIO &lt; ce2.ID_CALENDARIO
+INNER JOIN CALENDARIO_CURSOS c1 ON ce1.ID_CALENDARIO = c1.ID_CALENDARIO
+INNER JOIN CALENDARIO_CURSOS c2 ON ce2.ID_CALENDARIO = c2.ID_CALENDARIO
+INNER JOIN USUARIOS u ON ce1.ID_USUARIO = u.ID_USUARIO
+WHERE c1.DIA = c2.DIA AND c1.HORA_INICIO = c2.HORA_INICIO;</pre>
+
+    <h3>2) Consulta auditada y corregida (conversión a minutos 24h + detección de solapamiento parcial)</h3>
+    <pre>WITH horarios_min AS (
+    SELECT ID_CALENDARIO, ID_CURSO, DIA, HORA_INICIO, HORA_FIN,
+           ((CAST(substr(trim(HORA_INICIO),1,2) AS INTEGER)%12)*60
+            + CAST(substr(trim(HORA_INICIO),4,2) AS INTEGER)
+            + CASE WHEN upper(trim(HORA_INICIO)) LIKE '%PM' THEN 720 ELSE 0 END) AS MIN_INICIO,
+           ((CAST(substr(trim(HORA_FIN),1,2) AS INTEGER)%12)*60
+            + CAST(substr(trim(HORA_FIN),4,2) AS INTEGER)
+            + CASE WHEN upper(trim(HORA_FIN)) LIKE '%PM' THEN 720 ELSE 0 END) AS MIN_FIN
+    FROM CALENDARIO_CURSOS
+)
+SELECT u.ID_USUARIO, u.NOMBRE || ' ' || u.APELLIDO AS ESTUDIANTE, h1.DIA,
+       cur1.NOMBRE AS CURSO_1, h1.HORA_INICIO || ' - ' || h1.HORA_FIN AS HORARIO_1,
+       cur2.NOMBRE AS CURSO_2, h2.HORA_INICIO || ' - ' || h2.HORA_FIN AS HORARIO_2
+FROM CURSOS_ESTUDIANTES ce1
+INNER JOIN CURSOS_ESTUDIANTES ce2
+    ON ce1.ID_USUARIO = ce2.ID_USUARIO AND ce1.ID_CALENDARIO &lt; ce2.ID_CALENDARIO
+INNER JOIN horarios_min h1 ON ce1.ID_CALENDARIO = h1.ID_CALENDARIO
+INNER JOIN horarios_min h2 ON ce2.ID_CALENDARIO = h2.ID_CALENDARIO
+INNER JOIN CURSOS cur1 ON h1.ID_CURSO = cur1.ID_CURSO
+INNER JOIN CURSOS cur2 ON h2.ID_CURSO = cur2.ID_CURSO
+INNER JOIN USUARIOS u ON ce1.ID_USUARIO = u.ID_USUARIO
+WHERE h1.DIA = h2.DIA AND h1.MIN_INICIO &lt; h2.MIN_FIN AND h2.MIN_INICIO &lt; h1.MIN_FIN
+ORDER BY u.ID_USUARIO, h1.DIA, h1.MIN_INICIO;</pre>
+
+    <table>
+      <thead><tr><th>Comparativa de Auditoría</th><th>Pares de cruce detectados</th><th>Estudiantes afectados</th><th>Ejemplo crítico omitido por el enfoque ingenuo</th></tr></thead>
+      <tbody>
+        <tr><td>Consulta ingenua (<code>HORA_INICIO = HORA_INICIO</code>)</td><td>53 pares</td><td>7 estudiantes</td><td>Omite solapamientos parciales entre franjas distintas</td></tr>
+        <tr><td><strong>Consulta auditada (intervalos en minutos 24h)</strong></td><td><strong>70 pares (+17 ocultos)</strong></td><td><strong>7 estudiantes</strong> (IDs 11, 14, 15, 16, 17, 19, 20)</td><td><code>Cálculo Diferencial</code> (08:00 AM–10:00 AM) vs <code>Mecánica de Sólidos</code> (09:00 AM–12:00 PM) y <code>Mecánica de Fluidos</code> (09:00 AM–12:00 PM)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="warn">
+      <strong>Hallazgos críticos de la auditoría Text-to-SQL:</strong>
+      1) Si el agente omite <code>ce1.ID_CALENDARIO &lt; ce2.ID_CALENDARIO</code>, compara cada sección consigo misma generando falsos positivos y pares duplicados (A–B y B–A).
+      2) Comparar <code>HORA_INICIO = HORA_INICIO</code> ignora <strong>17 cruces reales por solapamiento parcial</strong> (clases de 09:00 AM–12:00 PM que se cruzan con bloques de 08:00–10:00 AM y de 10:00 AM–12:00 PM para Jonas, Bartosz y Magnus).
+      3) Comparar horas directamente como texto en formato 12h AM/PM falla lexicográficamente (en SQLite, <code>'02:00 PM' &lt; '08:00 AM'</code> evalúa verdadero). Convertir a minutos 24h garantiza exactitud matemática y tolera inconsistencias de espacios como <code>'04:00PM'</code>.
+    </div>
+  </div>
+</body>
+</html>
